@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import ZodiacWheel from '../components/ZodiacWheel';
+import BirthChartCalculator from '../components/BirthChartCalculator';
+import AdvancedBirthChart from '../components/AdvancedBirthChart';
 ---
 
 <html lang="en">
@@ -35,6 +38,28 @@ import ThemeSwitcher from '../components/ThemeSwitcher';
 					Traditional astrology was developed in the Northern Hemisphere, but the stars tell a different story down here.
 					At Southern Stars, we correctly interpret your chart by accounting for our unique perspective under these southern skies.
 				</p>
+			</section>
+
+			<!-- Advanced Birth Chart Calculator -->
+			<section class="mt-16">
+				<h2 class="text-3xl font-bold text-center mb-8" style="color: var(--theme-text);">
+					Your Complete Birth Chart
+				</h2>
+				<p class="text-center mb-8 max-w-2xl mx-auto" style="color: var(--theme-text-secondary);">
+					Enter your birth date, time, and location to calculate your Sun, Moon, Rising signs and all planetary positions.
+				</p>
+				<AdvancedBirthChart client:load />
+			</section>
+
+			<!-- Zodiac Wheel -->
+			<section class="mt-20">
+				<h2 class="text-3xl font-bold text-center mb-8" style="color: var(--theme-text);">
+					The Zodiac Wheel
+				</h2>
+				<p class="text-center mb-12 max-w-2xl mx-auto" style="color: var(--theme-text-secondary);">
+					Toggle between Northern and Southern Hemisphere views to see how the zodiac signs shift based on your location.
+				</p>
+				<ZodiacWheel client:load />
 			</section>
 
 			<section class="mt-16 grid md:grid-cols-2 gap-8">
