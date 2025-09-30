@@ -75,24 +75,26 @@ function longitudeToZodiac(longitude: number, hemisphere: 'northern' | 'southern
 
 /**
  * Calculate ascendant (rising sign)
+ * Simplified calculation - uses Sun position as approximation
  */
 function calculateAscendant(date: Date, latitude: number, longitude: number, hemisphere: 'northern' | 'southern'): PlanetPosition {
-  const observer = new Astronomy.Observer(latitude, longitude, 0);
+  // For a simplified ascendant, we'll use the ecliptic position
+  // adjusted by local sidereal time
+  // This is an approximation - true ascendant requires more complex calculations
 
-  // Calculate Local Sidereal Time
-  const hourAngle = Astronomy.HorizonFromVector(
-    Astronomy.Equator(Astronomy.Body.Sun, date, observer, true, true),
-    observer,
-    false
-  );
+  const sunEcliptic = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Sun, date, false));
 
-  // Simplified ascendant calculation
-  // In a real app, you'd use more precise calculations
-  const lst = date.getUTCHours() + date.getUTCMinutes() / 60;
-  const ramc = (lst + longitude / 15) * 15;
+  // Calculate Local Sidereal Time (simplified)
+  // This is approximate - proper calculation requires Julian date
+  const hours = date.getUTCHours() + date.getUTCMinutes() / 60;
+  const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
+  const lst = (hours + longitude / 15 + dayOfYear * 0.0657) % 24;
 
-  // Calculate ascendant degree
-  let ascDegree = ramc % 360;
+  // Ascendant approximation: Sun's ecliptic longitude + local adjustment
+  let ascDegree = (sunEcliptic.elon + (lst * 15)) % 360;
+
+  // Ensure positive
+  if (ascDegree < 0) ascDegree += 360;
 
   const { sign, degree } = longitudeToZodiac(ascDegree, hemisphere);
 

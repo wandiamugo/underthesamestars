@@ -67,8 +67,9 @@ export default function ZodiacWheel() {
         {displaySigns.map((sign, index) => {
           const angle = (index * 30) - 90; // 30 degrees per sign, starting from top
           const radius = 45; // percentage
-          const x = 50 + radius * Math.cos(angle * Math.PI / 180);
-          const y = 50 + radius * Math.sin(angle * Math.PI / 180);
+          // Round to avoid hydration mismatch
+          const x = Math.round((50 + radius * Math.cos(angle * Math.PI / 180)) * 100) / 100;
+          const y = Math.round((50 + radius * Math.sin(angle * Math.PI / 180)) * 100) / 100;
 
           const info = zodiacInfo[sign];
           const originalSign = hemisphere === 'southern'

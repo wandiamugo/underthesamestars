@@ -19,23 +19,39 @@ export default function AdvancedBirthChart() {
   const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const handleCalculate = () => {
+    console.log('Calculate button clicked', formData);
+
     if (!formData.date || !formData.time || !formData.latitude || !formData.longitude) {
-      alert('Please fill in all fields');
+      alert('Please fill in all fields:\n' +
+        `Date: ${formData.date ? '✓' : '✗'}\n` +
+        `Time: ${formData.time ? '✓' : '✗'}\n` +
+        `Location: ${formData.location ? '✓' : '✗'}\n` +
+        `Coordinates: ${formData.latitude && formData.longitude ? '✓' : '✗'}`
+      );
       return;
     }
 
-    const birthDateTime = new Date(`${formData.date}T${formData.time}`);
+    try {
+      const birthDateTime = new Date(`${formData.date}T${formData.time}`);
+      console.log('Birth date/time:', birthDateTime);
 
-    const birthData: BirthData = {
-      date: birthDateTime,
-      latitude: parseFloat(formData.latitude),
-      longitude: parseFloat(formData.longitude),
-      hemisphere
-    };
+      const birthData: BirthData = {
+        date: birthDateTime,
+        latitude: parseFloat(formData.latitude),
+        longitude: parseFloat(formData.longitude),
+        hemisphere
+      };
 
-    const calculatedChart = calculateBirthChart(birthData);
-    setChart(calculatedChart);
-    setShowResults(true);
+      console.log('Calculating chart for:', birthData);
+      const calculatedChart = calculateBirthChart(birthData);
+      console.log('Chart calculated:', calculatedChart);
+
+      setChart(calculatedChart);
+      setShowResults(true);
+    } catch (error) {
+      console.error('Error calculating chart:', error);
+      alert('Error calculating birth chart. Check console for details.');
+    }
   };
 
   // Search for location as user types
@@ -74,21 +90,47 @@ export default function AdvancedBirthChart() {
 
   // Get current location
   const useCurrentLocation = async () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(async (position) => {
+    console.log('Getting current location...');
+
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        console.log('Got position:', position);
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
-        const locationName = await reverseGeocode(lat, lon);
 
-        setFormData(prev => ({
-          ...prev,
-          latitude: lat.toFixed(6),
-          longitude: lon.toFixed(6),
-          location: locationName,
-        }));
-        setHemisphere(lat < 0 ? 'southern' : 'northern');
-      });
-    }
+        try {
+          const locationName = await reverseGeocode(lat, lon);
+          console.log('Location name:', locationName);
+
+          setFormData(prev => ({
+            ...prev,
+            latitude: lat.toFixed(6),
+            longitude: lon.toFixed(6),
+            location: locationName,
+          }));
+          setHemisphere(lat < 0 ? 'southern' : 'northern');
+        } catch (error) {
+          console.error('Reverse geocoding error:', error);
+          // Still set coordinates even if reverse geocoding fails
+          setFormData(prev => ({
+            ...prev,
+            latitude: lat.toFixed(6),
+            longitude: lon.toFixed(6),
+            location: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+          }));
+          setHemisphere(lat < 0 ? 'southern' : 'northern');
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        alert(`Unable to get location: ${error.message}`);
+      }
+    );
   };
 
   return (
