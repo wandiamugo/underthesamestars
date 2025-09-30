@@ -1,5 +1,6 @@
 ---
-
+import '../styles/global.css';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 ---
 
 <html lang="en">
@@ -8,9 +9,88 @@
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Under The Same Stars | Southern Hemisphere Astrology</title>
 	</head>
-	<body>
-		<h1>Astro</h1>
+	<body class="min-h-screen">
+		<header class="p-6 border-b" style="border-color: var(--theme-border);">
+			<div class="max-w-6xl mx-auto flex items-center justify-between">
+				<div>
+					<h1 class="text-2xl font-bold" style="color: var(--theme-text);">
+						Under The Same Stars
+					</h1>
+					<p class="text-sm mt-1" style="color: var(--theme-text-secondary);">
+						Astrology for the Southern Hemisphere
+					</p>
+				</div>
+				<ThemeSwitcher client:load />
+			</div>
+		</header>
+
+		<main class="max-w-6xl mx-auto p-6">
+			<section class="mt-12 text-center">
+				<h2 class="text-4xl font-bold mb-4" style="color: var(--theme-text);">
+					Your Stars Deserve to Be Read Right
+				</h2>
+				<p class="text-lg max-w-2xl mx-auto" style="color: var(--theme-text-secondary);">
+					Traditional astrology was developed in the Northern Hemisphere, but the stars tell a different story down here.
+					At Southern Stars, we correctly interpret your chart by accounting for our unique perspective under these southern skies.
+				</p>
+			</section>
+
+			<section class="mt-16 grid md:grid-cols-2 gap-8">
+				<div class="p-6 rounded-lg" style="background-color: var(--theme-bg-secondary); border: 1px solid var(--theme-border);">
+					<h3 class="text-xl font-bold mb-3" style="color: var(--theme-accent);">
+						🌟 Southern Hemisphere Accurate
+					</h3>
+					<p style="color: var(--theme-text-secondary);">
+						Your birth chart isn't just flipped—it's finally seen through the proper lens.
+						Discover what the cosmos truly meant for you when the stars aligned at your birth.
+					</p>
+				</div>
+
+				<div class="p-6 rounded-lg" style="background-color: var(--theme-bg-secondary); border: 1px solid var(--theme-border);">
+					<h3 class="text-xl font-bold mb-3" style="color: var(--theme-accent);">
+						🎨 Multiple Themes
+					</h3>
+					<p style="color: var(--theme-text-secondary);">
+						Align with your authentic cosmic blueprint. Choose from 5 beautiful themes that match your astrological aesthetic.
+					</p>
+				</div>
+
+				<div class="p-6 rounded-lg" style="background-color: var(--theme-bg-secondary); border: 1px solid var(--theme-border);">
+					<h3 class="text-xl font-bold mb-3" style="color: var(--theme-accent);">
+						♎ Zodiac Sign Flipping
+					</h3>
+					<p style="color: var(--theme-text-secondary);">
+						Aries becomes Libra, Taurus becomes Scorpio, and so on.
+						Experience astrology that respects the Southern Hemisphere seasons.
+					</p>
+				</div>
+
+				<div class="p-6 rounded-lg" style="background-color: var(--theme-bg-secondary); border: 1px solid var(--theme-border);">
+					<h3 class="text-xl font-bold mb-3" style="color: var(--theme-accent);">
+						₿ Bitcoin Payments
+					</h3>
+					<p style="color: var(--theme-text-secondary);">
+						Coming soon: Pay for your personalized chart readings with Bitcoin.
+					</p>
+				</div>
+			</section>
+
+			<section class="mt-16 text-center">
+				<div class="p-8 rounded-lg inline-block" style="background-color: var(--theme-bg-secondary); border: 1px solid var(--theme-border);">
+					<p class="text-sm mb-4" style="color: var(--theme-text-secondary);">by Wandiology</p>
+					<p class="italic" style="color: var(--theme-text);">
+						"Because your stars deserve to be read right."
+					</p>
+				</div>
+			</section>
+		</main>
+
+		<footer class="mt-20 p-6 border-t" style="border-color: var(--theme-border);">
+			<div class="max-w-6xl mx-auto text-center" style="color: var(--theme-text-secondary);">
+				<p class="text-sm">© 2025 Under The Same Stars. All rights reserved.</p>
+			</div>
+		</footer>
 	</body>
 </html>

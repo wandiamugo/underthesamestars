@@ -1,1 +1,74 @@
 @import "tailwindcss";
+
+/* Theme Variables */
+:root {
+  --theme-bg: #0f0820;
+  --theme-bg-secondary: #1a0f2e;
+  --theme-text: #ffffff;
+  --theme-text-secondary: #c4b5fd;
+  --theme-accent: #a855f7;
+  --theme-accent-hover: #9333ea;
+  --theme-border: #4c1d95;
+}
+
+/* Cosmic Purple Theme (Default) */
+[data-theme="cosmic-purple"] {
+  --theme-bg: #0f0820;
+  --theme-bg-secondary: #1a0f2e;
+  --theme-text: #ffffff;
+  --theme-text-secondary: #c4b5fd;
+  --theme-accent: #a855f7;
+  --theme-accent-hover: #9333ea;
+  --theme-border: #4c1d95;
+}
+
+/* Celestial Blue Theme */
+[data-theme="celestial-blue"] {
+  --theme-bg: #0a1628;
+  --theme-bg-secondary: #1e3a5f;
+  --theme-text: #ffffff;
+  --theme-text-secondary: #93c5fd;
+  --theme-accent: #3b82f6;
+  --theme-accent-hover: #2563eb;
+  --theme-border: #1e40af;
+}
+
+/* Mystic Gold Theme */
+[data-theme="mystic-gold"] {
+  --theme-bg: #1a1410;
+  --theme-bg-secondary: #2d2416;
+  --theme-text: #ffffff;
+  --theme-text-secondary: #fde68a;
+  --theme-accent: #f59e0b;
+  --theme-accent-hover: #d97706;
+  --theme-border: #92400e;
+}
+
+/* Lunar Silver Theme */
+[data-theme="lunar-silver"] {
+  --theme-bg: #111827;
+  --theme-bg-secondary: #1f2937;
+  --theme-text: #ffffff;
+  --theme-text-secondary: #d1d5db;
+  --theme-accent: #6b7280;
+  --theme-accent-hover: #4b5563;
+  --theme-border: #374151;
+}
+
+/* Solar Orange Theme */
+[data-theme="solar-orange"] {
+  --theme-bg: #1c0f0a;
+  --theme-bg-secondary: #2d1a10;
+  --theme-text: #ffffff;
+  --theme-text-secondary: #fed7aa;
+  --theme-accent: #f97316;
+  --theme-accent-hover: #ea580c;
+  --theme-border: #9a3412;
+}
+
+/* Apply theme colors */
+body {
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
