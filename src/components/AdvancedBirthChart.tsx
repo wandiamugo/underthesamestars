@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { calculateBirthChart, getPlanetSymbol, type BirthChart, type BirthData } from '../utils/birthChart';
 import { zodiacInfo } from '../utils/zodiac';
 import { searchLocation, reverseGeocode, type Location } from '../utils/geocoding';
+import BirthChartWheel from './BirthChartWheel';
 
 export default function AdvancedBirthChart() {
   const [formData, setFormData] = useState({
@@ -283,10 +284,18 @@ export default function AdvancedBirthChart() {
 
       {/* Results */}
       {showResults && chart && (
-        <div className="mt-8 space-y-4">
-          <h3 className="text-2xl font-bold" style={{ color: 'var(--theme-text)' }}>
+        <div className="mt-8 space-y-8">
+          <h3 className="text-2xl font-bold text-center" style={{ color: 'var(--theme-text)' }}>
             Your Birth Chart
           </h3>
+
+          {/* Birth Chart Wheel */}
+          <div
+            className="p-6 rounded-lg"
+            style={{ backgroundColor: 'var(--theme-bg-secondary)', border: '1px solid var(--theme-border)' }}
+          >
+            <BirthChartWheel chart={chart} />
+          </div>
 
           {/* Big Three */}
           <div className="grid md:grid-cols-3 gap-4">
