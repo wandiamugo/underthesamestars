@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { calculateBirthChart, getPlanetSymbol, type BirthChart, type BirthData } from '../utils/birthChart';
 import { zodiacInfo } from '../utils/zodiac';
+import { searchLocation, reverseGeocode, type Location } from '../utils/geocoding';
 
 export default function AdvancedBirthChart() {
   const [formData, setFormData] = useState({
@@ -13,6 +14,9 @@ export default function AdvancedBirthChart() {
   const [hemisphere, setHemisphere] = useState<'northern' | 'southern'>('southern');
   const [chart, setChart] = useState<BirthChart | null>(null);
   const [showResults, setShowResults] = useState(false);
+  const [locationResults, setLocationResults] = useState<Location[]>([]);
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const handleCalculate = () => {
     if (!formData.date || !formData.time || !formData.latitude || !formData.longitude) {
@@ -34,17 +38,55 @@ export default function AdvancedBirthChart() {
     setShowResults(true);
   };
 
-  // Helper function to get location (you could integrate with a geocoding API)
-  const useCurrentLocation = () => {
+  // Search for location as user types
+  const handleLocationSearch = async (query: string) => {
+    setFormData({ ...formData, location: query });
+
+    if (searchTimeout) clearTimeout(searchTimeout);
+
+    if (query.length < 3) {
+      setLocationResults([]);
+      setShowLocationDropdown(false);
+      return;
+    }
+
+    const timeout = setTimeout(async () => {
+      const results = await searchLocation(query);
+      setLocationResults(results);
+      setShowLocationDropdown(results.length > 0);
+    }, 300);
+
+    setSearchTimeout(timeout);
+  };
+
+  // Select location from dropdown
+  const selectLocation = (location: Location) => {
+    setFormData({
+      ...formData,
+      location: location.name,
+      latitude: location.latitude.toFixed(6),
+      longitude: location.longitude.toFixed(6),
+    });
+    setHemisphere(location.latitude < 0 ? 'southern' : 'northern');
+    setShowLocationDropdown(false);
+    setLocationResults([]);
+  };
+
+  // Get current location
+  const useCurrentLocation = async () => {
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition((position) => {
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const locationName = await reverseGeocode(lat, lon);
+
         setFormData(prev => ({
           ...prev,
-          latitude: position.coords.latitude.toFixed(6),
-          longitude: position.coords.longitude.toFixed(6),
+          latitude: lat.toFixed(6),
+          longitude: lon.toFixed(6),
+          location: locationName,
         }));
-        // Determine hemisphere based on latitude
-        setHemisphere(position.coords.latitude < 0 ? 'southern' : 'northern');
+        setHemisphere(lat < 0 ? 'southern' : 'northern');
       });
     }
   };
@@ -94,16 +136,15 @@ export default function AdvancedBirthChart() {
             />
           </div>
 
-          <div>
+          <div className="md:col-span-2 relative">
             <label className="block text-sm font-medium mb-2" style={{ color: 'var(--theme-text-secondary)' }}>
-              Latitude
+              Birth Location
             </label>
             <input
-              type="number"
-              step="0.000001"
-              placeholder="-33.8688"
-              value={formData.latitude}
-              onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
+              type="text"
+              placeholder="Search for a city (e.g., Sydney, Melbourne, Cape Town)"
+              value={formData.location}
+              onChange={(e) => handleLocationSearch(e.target.value)}
               className="w-full px-4 py-2 rounded-lg"
               style={{
                 backgroundColor: 'var(--theme-bg)',
@@ -111,25 +152,37 @@ export default function AdvancedBirthChart() {
                 color: 'var(--theme-text)',
               }}
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--theme-text-secondary)' }}>
-              Longitude
-            </label>
-            <input
-              type="number"
-              step="0.000001"
-              placeholder="151.2093"
-              value={formData.longitude}
-              onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg"
-              style={{
-                backgroundColor: 'var(--theme-bg)',
-                border: '1px solid var(--theme-border)',
-                color: 'var(--theme-text)',
-              }}
-            />
+            {showLocationDropdown && locationResults.length > 0 && (
+              <div
+                className="absolute z-50 w-full mt-1 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+                style={{
+                  backgroundColor: 'var(--theme-bg-secondary)',
+                  border: '1px solid var(--theme-border)',
+                }}
+              >
+                {locationResults.map((location, index) => (
+                  <button
+                    key={index}
+                    onClick={() => selectLocation(location)}
+                    className="w-full text-left px-4 py-3 hover:opacity-80 transition-opacity border-b"
+                    style={{
+                      color: 'var(--theme-text)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  >
+                    <div className="font-medium">{location.name.split(',')[0]}</div>
+                    <div className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>
+                      {location.name}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+            {formData.latitude && formData.longitude && (
+              <div className="text-xs mt-2" style={{ color: 'var(--theme-text-secondary)' }}>
+                📍 {formData.latitude}, {formData.longitude}
+              </div>
+            )}
           </div>
         </div>
 
