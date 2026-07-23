@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { calculateBirthChart, getPlanetSymbol, type BirthChart, type BirthData } from '../utils/birthChart';
 import { zodiacInfo } from '../utils/zodiac';
 import { searchLocation, reverseGeocode, type Location } from '../utils/geocoding';
+import { localBirthDateTimeToUTC } from '../utils/timezone';
 import BirthChartWheel from './BirthChartWheel';
 
 export default function AdvancedBirthChart() {
@@ -33,13 +34,15 @@ export default function AdvancedBirthChart() {
     }
 
     try {
-      const birthDateTime = new Date(`${formData.date}T${formData.time}`);
-      console.log('Birth date/time:', birthDateTime);
+      const latitude = parseFloat(formData.latitude);
+      const longitude = parseFloat(formData.longitude);
+      const birthDateTime = localBirthDateTimeToUTC(formData.date, formData.time, latitude, longitude);
+      console.log('Birth date/time (UTC):', birthDateTime);
 
       const birthData: BirthData = {
         date: birthDateTime,
-        latitude: parseFloat(formData.latitude),
-        longitude: parseFloat(formData.longitude),
+        latitude,
+        longitude,
         hemisphere
       };
 
