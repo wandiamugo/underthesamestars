@@ -96,13 +96,17 @@ export const zodiacInfo: Record<ZodiacSign, Omit<ZodiacInfo, 'northern' | 'south
 
 /**
  * Get the zodiac sign for a given date
- * @param date - Date object
+ * @param date - Date object representing a calendar date (parsed as UTC,
+ *   e.g. from a date-only `YYYY-MM-DD` input)
  * @param hemisphere - 'northern' or 'southern'
  * @returns The zodiac sign
  */
 export function getZodiacSign(date: Date, hemisphere: 'northern' | 'southern' = 'southern'): ZodiacSign {
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
+  // Use UTC getters: a bare `YYYY-MM-DD` string parses as UTC midnight, so
+  // reading it back with local getters can shift the date by a day west of
+  // UTC and silently return the wrong sign near a cusp.
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
 
   let sign: ZodiacSign;
 
